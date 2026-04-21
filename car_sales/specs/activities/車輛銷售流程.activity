@@ -1,0 +1,64 @@
+Activity: 車輛銷售流程
+Description: 從客戶詢價到完成交車的完整汽車銷售流程，涵蓋報價、審核、訂單確認與交車作業
+
+Actors:
+  - 業務員 (Salesperson)
+  - 銷售主管 (Sales Manager)
+  - 倉庫人員 (Warehouse Staff)
+  - 客戶 (Customer)
+
+STEPS:
+  STEP 1: 建立報價單
+    Actor: 業務員
+    Description: 業務員依據客戶需求選擇在庫車輛（以 VIN 綁定，一單一車），填入售價建立報價單
+    Binds: features/sales/建立報價單.feature
+    DECISION MADE: 一張報價單對應一輛特定車輛（VIN 綁定）
+    DECISION MADE: 報價單有效期限為 30 天，到期自動變更為「已過期」狀態
+
+  STEP 2: 利潤分析
+    Actor: 業務員
+    Description: 系統自動計算毛利金額與毛利率（毛利 = 售價 - 車輛成本），業務員確認後送交主管審核
+    Binds: features/sales/利潤分析.feature
+    Predecessors: [STEP 1]
+    DECISION MADE: 附加費用（牌照稅、保險等）不計入毛利計算，保持 MVP 簡潔
+    DECISION MADE: 毛利率低於 10%（系統可設定參數）自動標示警告，需送主管審核
+
+  STEP 3: 主管審核報價
+    Actor: 銷售主管
+    Description: 主管審核報價單的毛利率，決定核准或退回修改
+    Binds: features/sales/審核報價單.feature
+    Predecessors: [STEP 2]
+    DECISION MADE: 毛利率審核門檻預設 10%，儲存於系統參數（可設定）
+    DECISION MADE: 退回次數不限制，業務員可無限次修改後重新提交
+
+  DECISION 1: 審核結果
+    → 1a: 審核通過 → STEP 4
+    → 1b: 退回修改 → STEP 1
+
+  STEP 4: 建立銷售訂單
+    Actor: 業務員
+    Description: 報價單核准後轉為正式銷售訂單，車輛狀態即變更為「已預訂」，鎖定其他業務員報價
+    Binds: features/sales/建立銷售訂單.feature
+    Predecessors: [STEP 3 → DECISION 1a]
+    DECISION MADE: 銷售訂單確認後車輛狀態立即變為「已預訂」
+    DECISION MADE: 記錄付款方式（現金/銀行貸款），不整合 account 模組
+
+  STEP 5: 安排交車
+    Actor: 倉庫人員
+    Description: 倉庫人員執行 PDI 交車前檢查（固定 5 項清單），記錄所有項目結果
+    Binds: features/vehicle/交車作業.feature
+    Predecessors: [STEP 4]
+    DECISION MADE: PDI 固定 5 項清單：引擎、底盤、電氣系統、車身外觀、內裝
+    DECISION MADE: 所有 PDI 項目通過後方可進行交車
+
+  STEP 6: 完成交車
+    Actor: 倉庫人員
+    Description: 確認交車完成，更新車輛狀態為「已售出」，銷售訂單狀態更新為「已交車」
+    Binds: features/vehicle/交車作業.feature
+    Predecessors: [STEP 5]
+
+  STEP 7: 結案
+    Actor: 業務員
+    Description: 確認交車紀錄，系統自動更新月度業績統計（台數、金額）與年度銷售預估
+    Binds: features/sales/業績統計.feature
+    Predecessors: [STEP 6]

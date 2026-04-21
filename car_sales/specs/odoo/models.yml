@@ -1,0 +1,493 @@
+## Odoo Model 定義
+## 從 .feature Background datatable 推導，Rule 對應約束與 compute 邏輯
+
+models:
+
+  # ── 車輛主檔 ───────────────────────────────────────────
+  - name: car.vehicle
+    description: 汽車庫存主檔（新車 + 二手車共用，vehicle_type 欄位區分）
+    inherit:
+      - mail.thread
+      - mail.activity.mixin
+    fields:
+      - name: vin
+        type: Char
+        string: VIN（車身號碼）
+        required: true
+        index: true
+        copy: false
+        help: 全球唯一車身識別碼
+      - name: brand
+        type: Char
+        string: 品牌
+        required: true
+      - name: model
+        type: Char
+        string: 型號
+        required: true
+      - name: year
+        type: Integer
+        string: 年份
+        required: true
+      - name: color
+        type: Char
+        string: 顏色
+      - name: vehicle_type
+        type: Selection
+        string: 車輛類型
+        selection:
+          - [new, 新車]
+          - [used, 二手車]
+        default: new
+        required: true
+      - name: source
+        type: Selection
+        string: 車輛來源
+        selection:
+          - [domestic, 國產]
+          - [imported, 進口]
+        default: domestic
+      - name: status
+        type: Selection
+        string: 車輛狀態
+        selection:
+          - [in_stock, 在庫]
+          - [reserved, 已預訂]
+          - [sold, 已售出]
+        default: in_stock
+        tracking: true
+      - name: cost
+        type: Monetary
+        string: 成本
+        required: true
+        currency_field: currency_id
+      - name: list_price
+        type: Monetary
+        string: 建議售價
+        currency_field: currency_id
+      - name: currency_id
+        type: Many2one
+        comodel: res.currency
+        string: 幣別
+        default: TWD
+      # 進口車專屬
+      - name: origin_country
+        type: Char
+        string: 原產地
+      - name: arrival_date
+        type: Date
+        string: 到貨日期
+      - name: customs_cost
+        type: Monetary
+        string: 完稅總成本
+        currency_field: currency_id
+        help: CIF + 關稅 + 貨物稅（手動填入）
+      # 二手車專屬
+      - name: mileage
+        type: Integer
+        string: 里程（km）
+      - name: condition_grade
+        type: Selection
+        string: 車況等級
+        selection:
+          - [A, A - 極佳]
+          - [B, B - 良好]
+          - [C, C - 普通]
+          - [D, D - 需修繕]
+      - name: purchase_cost
+        type: Monetary
+        string: 收購成本（二手車）
+        currency_field: currency_id
+      # 關聯
+      - name: quotation_ids
+        type: One2many
+        comodel: car.quotation
+        inverse_name: vehicle_id
+        string: 報價單
+      - name: appraisal_id
+        type: Many2one
+        comodel: car.appraisal
+        string: 評估報告
+    constraints:
+      - sql: "UNIQUE(vin)"
+        message: "VIN 已存在，無法重複建立"
+    computed:
+      - name: is_imported
+        type: Boolean
+        string: 是否進口車
+        compute: _compute_is_imported
+        depends: [source]
+      - name: is_used
+        type: Boolean
+        string: 是否二手車
+        compute: _compute_is_used
+        depends: [vehicle_type]
+
+  # ── 二手車評估報告 ─────────────────────────────────────
+  - name: car.appraisal
+    description: 二手車車況評估報告
+    fields:
+      - name: vehicle_id
+        type: Many2one
+        comodel: car.vehicle
+        string: 車輛
+      - name: appraiser_id
+        type: Many2one
+        comodel: res.users
+        string: 評估人員
+        required: true
+      - name: appraisal_date
+        type: Date
+        string: 評估日期
+        default: today
+      - name: mileage
+        type: Integer
+        string: 里程（km）
+        required: true
+      - name: condition_grade
+        type: Selection
+        string: 車況等級
+        selection:
+          - [A, A - 極佳]
+          - [B, B - 良好]
+          - [C, C - 普通]
+          - [D, D - 需修繕]
+        required: true
+      - name: state
+        type: Selection
+        string: 狀態
+        selection:
+          - [draft, 草稿]
+          - [done, 已評估]
+        default: draft
+      - name: item_ids
+        type: One2many
+        comodel: car.appraisal.item
+        inverse_name: appraisal_id
+        string: 評估項目
+
+  # ── 二手車評估項目 ────────────────────────────────────
+  - name: car.appraisal.item
+    description: 評估清單項目（固定 5 項）
+    fields:
+      - name: appraisal_id
+        type: Many2one
+        comodel: car.appraisal
+        string: 評估報告
+        required: true
+        ondelete: cascade
+      - name: item_code
+        type: Char
+        string: 項目代碼
+      - name: item_name
+        type: Char
+        string: 評估項目
+        required: true
+      - name: result
+        type: Selection
+        string: 評估結果
+        selection:
+          - [pass, 通過]
+          - [fail, 不通過]
+          - [na, N/A]
+        required: true
+      - name: note
+        type: Text
+        string: 備註
+
+  # ── 報價單 ────────────────────────────────────────────
+  - name: car.quotation
+    description: 車輛銷售報價單（VIN 綁定，一單一車）
+    inherit:
+      - mail.thread
+      - mail.activity.mixin
+    fields:
+      - name: name
+        type: Char
+        string: 報價單號
+        default: New
+        readonly: true
+        copy: false
+      - name: vehicle_id
+        type: Many2one
+        comodel: car.vehicle
+        string: 車輛（VIN）
+        required: true
+        domain: "[('status', '=', 'in_stock')]"
+      - name: customer_id
+        type: Many2one
+        comodel: res.partner
+        string: 客戶
+        required: true
+      - name: salesperson_id
+        type: Many2one
+        comodel: res.users
+        string: 業務員
+        default: current_user
+        required: true
+      - name: sale_price
+        type: Monetary
+        string: 售價
+        required: true
+        currency_field: currency_id
+      - name: currency_id
+        type: Many2one
+        comodel: res.currency
+        string: 幣別
+      - name: state
+        type: Selection
+        string: 狀態
+        selection:
+          - [draft, 草稿]
+          - [submitted, 已提交]
+          - [approved, 已核准]
+          - [rejected, 已退回]
+          - [expired, 已過期]
+          - [converted, 已轉訂單]
+        default: draft
+        tracking: true
+      - name: expiry_date
+        type: Date
+        string: 有效期限
+        compute: _compute_expiry_date
+        store: true
+        depends: [create_date]
+        help: 建立日期 + 30 天
+      - name: rejection_reason
+        type: Text
+        string: 退回原因
+      - name: payment_method
+        type: Selection
+        string: 付款方式
+        selection:
+          - [cash, 現金]
+          - [loan, 銀行貸款]
+      - name: order_id
+        type: Many2one
+        comodel: car.order
+        string: 銷售訂單
+        readonly: true
+    computed:
+      - name: cost
+        type: Monetary
+        string: 成本
+        compute: _compute_cost
+        depends: [vehicle_id, vehicle_id.cost, vehicle_id.purchase_cost, vehicle_id.vehicle_type]
+        currency_field: currency_id
+      - name: gross_profit
+        type: Monetary
+        string: 毛利金額
+        compute: _compute_gross_profit
+        depends: [sale_price, cost]
+        currency_field: currency_id
+      - name: gross_margin
+        type: Float
+        string: 毛利率（%）
+        compute: _compute_gross_margin
+        depends: [gross_profit, sale_price]
+      - name: is_below_threshold
+        type: Boolean
+        string: 毛利率低於門檻
+        compute: _compute_is_below_threshold
+        depends: [gross_margin]
+    actions:
+      - name: action_submit
+        description: 業務員提交報價單，狀態變為「已提交」
+      - name: action_approve
+        description: 主管核准報價單，狀態變為「已核准」
+      - name: action_reject
+        description: 主管退回報價單，狀態變為「已退回」，記錄退回原因
+      - name: action_convert_to_order
+        description: 業務員將核准的報價單轉為銷售訂單
+
+  # ── 銷售訂單 ──────────────────────────────────────────
+  - name: car.order
+    description: 車輛銷售正式訂單
+    inherit:
+      - mail.thread
+      - mail.activity.mixin
+    fields:
+      - name: name
+        type: Char
+        string: 訂單號
+        default: New
+        readonly: true
+        copy: false
+      - name: quotation_id
+        type: Many2one
+        comodel: car.quotation
+        string: 來源報價單
+        readonly: true
+      - name: vehicle_id
+        type: Many2one
+        comodel: car.vehicle
+        string: 車輛（VIN）
+        readonly: true
+      - name: customer_id
+        type: Many2one
+        comodel: res.partner
+        string: 客戶
+        readonly: true
+      - name: salesperson_id
+        type: Many2one
+        comodel: res.users
+        string: 業務員
+        readonly: true
+      - name: sale_price
+        type: Monetary
+        string: 售價
+        readonly: true
+        currency_field: currency_id
+      - name: currency_id
+        type: Many2one
+        comodel: res.currency
+        string: 幣別
+      - name: payment_method
+        type: Selection
+        string: 付款方式
+        selection:
+          - [cash, 現金]
+          - [loan, 銀行貸款]
+      - name: state
+        type: Selection
+        string: 狀態
+        selection:
+          - [confirmed, 已確認]
+          - [delivered, 已交車]
+        default: confirmed
+        tracking: true
+      - name: delivery_id
+        type: Many2one
+        comodel: car.delivery
+        string: 交車紀錄
+        readonly: true
+
+  # ── 交車紀錄（含 PDI）────────────────────────────────
+  - name: car.delivery
+    description: 交車紀錄與 PDI 前檢查
+    fields:
+      - name: order_id
+        type: Many2one
+        comodel: car.order
+        string: 銷售訂單
+        required: true
+      - name: vehicle_id
+        type: Many2one
+        comodel: car.vehicle
+        string: 車輛
+        related: order_id.vehicle_id
+        readonly: true
+      - name: warehouse_staff_id
+        type: Many2one
+        comodel: res.users
+        string: 倉庫人員
+        required: true
+      - name: delivery_date
+        type: Date
+        string: 交車日期
+      - name: state
+        type: Selection
+        string: 狀態
+        selection:
+          - [draft, 待 PDI]
+          - [pdi_done, PDI 完成]
+          - [done, 已交車]
+        default: draft
+        tracking: true
+      - name: pdi_item_ids
+        type: One2many
+        comodel: car.delivery.pdi
+        inverse_name: delivery_id
+        string: PDI 項目
+    computed:
+      - name: pdi_all_passed
+        type: Boolean
+        string: PDI 全部通過
+        compute: _compute_pdi_all_passed
+        depends: [pdi_item_ids.result]
+    actions:
+      - name: action_complete_delivery
+        description: 完成交車，更新車輛狀態為 sold，訂單狀態為 delivered
+
+  # ── PDI 項目 ──────────────────────────────────────────
+  - name: car.delivery.pdi
+    description: 交車前檢查（PDI）固定 5 項清單
+    fields:
+      - name: delivery_id
+        type: Many2one
+        comodel: car.delivery
+        string: 交車紀錄
+        required: true
+        ondelete: cascade
+      - name: item_code
+        type: Char
+        string: 項目代碼
+      - name: item_name
+        type: Char
+        string: 檢查項目
+        required: true
+      - name: result
+        type: Selection
+        string: 檢查結果
+        selection:
+          - [pass, 通過]
+          - [fail, 不通過]
+        required: true
+
+  # ── 業務員業績 ────────────────────────────────────────
+  - name: car.salesperson.performance
+    description: 業務員月度業績統計（由系統自動彙整，不可手動修改）
+    fields:
+      - name: salesperson_id
+        type: Many2one
+        comodel: res.users
+        string: 業務員
+        required: true
+      - name: year
+        type: Integer
+        string: 年度
+        required: true
+      - name: month
+        type: Integer
+        string: 月份
+        required: true
+      - name: units_sold
+        type: Integer
+        string: 銷售台數
+        default: 0
+      - name: total_amount
+        type: Monetary
+        string: 銷售金額
+        currency_field: currency_id
+      - name: total_profit
+        type: Monetary
+        string: 毛利金額
+        currency_field: currency_id
+      - name: target_units
+        type: Integer
+        string: 目標台數
+      - name: target_amount
+        type: Monetary
+        string: 目標金額
+        currency_field: currency_id
+      - name: currency_id
+        type: Many2one
+        comodel: res.currency
+        string: 幣別
+    computed:
+      - name: achievement_rate_units
+        type: Float
+        string: 台數達成率（%）
+        compute: _compute_achievement_rate_units
+        depends: [units_sold, target_units]
+      - name: achievement_rate_amount
+        type: Float
+        string: 金額達成率（%）
+        compute: _compute_achievement_rate_amount
+        depends: [total_amount, target_amount]
+      - name: annual_forecast
+        type: Monetary
+        string: 年度預估銷售額
+        compute: _compute_annual_forecast
+        currency_field: currency_id
+        help: 月均銷售金額 × 12

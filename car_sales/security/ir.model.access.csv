@@ -1,0 +1,18 @@
+id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink
+access_car_vehicle_user,car.vehicle user,model_car_vehicle,car_sales.group_car_sales_user,1,0,0,0
+access_car_vehicle_warehouse,car.vehicle warehouse,model_car_vehicle,car_sales.group_car_sales_warehouse,1,1,1,0
+access_car_vehicle_manager,car.vehicle manager,model_car_vehicle,car_sales.group_car_sales_manager,1,1,0,0
+access_car_appraisal_appraiser,car.appraisal appraiser,model_car_appraisal,car_sales.group_car_sales_appraiser,1,1,1,0
+access_car_appraisal_user,car.appraisal user,model_car_appraisal,car_sales.group_car_sales_user,1,0,0,0
+access_car_appraisal_item_appraiser,car.appraisal.item appraiser,model_car_appraisal_item,car_sales.group_car_sales_appraiser,1,1,1,1
+access_car_appraisal_item_user,car.appraisal.item user,model_car_appraisal_item,car_sales.group_car_sales_user,1,0,0,0
+access_car_quotation_user,car.quotation user,model_car_quotation,car_sales.group_car_sales_user,1,1,1,0
+access_car_quotation_manager,car.quotation manager,model_car_quotation,car_sales.group_car_sales_manager,1,1,1,0
+access_car_order_user,car.order user,model_car_order,car_sales.group_car_sales_user,1,0,0,0
+access_car_order_manager,car.order manager,model_car_order,car_sales.group_car_sales_manager,1,1,1,0
+access_car_delivery_warehouse,car.delivery warehouse,model_car_delivery,car_sales.group_car_sales_warehouse,1,1,1,0
+access_car_delivery_user,car.delivery user,model_car_delivery,car_sales.group_car_sales_user,1,0,0,0
+access_car_delivery_pdi_warehouse,car.delivery.pdi warehouse,model_car_delivery_pdi,car_sales.group_car_sales_warehouse,1,1,1,1
+access_car_delivery_pdi_user,car.delivery.pdi user,model_car_delivery_pdi,car_sales.group_car_sales_user,1,0,0,0
+access_car_performance_user,car.salesperson.performance user,model_car_salesperson_performance,car_sales.group_car_sales_user,1,0,0,0
+access_car_performance_manager,car.salesperson.performance manager,model_car_salesperson_performance,car_sales.group_car_sales_manager,1,1,1,0

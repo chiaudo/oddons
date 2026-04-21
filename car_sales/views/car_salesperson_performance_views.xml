@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="car_sales_car_salesperson_performance_view_list" model="ir.ui.view">
+        <field name="name">car.salesperson.performance.view.list</field>
+        <field name="model">car.salesperson.performance</field>
+        <field name="arch" type="xml">
+            <list string="業務員月度業績" default_order="year desc, month desc">
+                <field name="salesperson_id"/>
+                <field name="year"/>
+                <field name="month"/>
+                <field name="units_sold"/>
+                <field name="target_units"/>
+                <field name="achievement_rate_units" string="台數達成率（%）"/>
+                <field name="total_amount"/>
+                <field name="target_amount"/>
+                <field name="achievement_rate_amount" string="金額達成率（%）"/>
+                <field name="total_profit"/>
+                <field name="annual_forecast"/>
+                <field name="currency_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="car_sales_car_salesperson_performance_view_search" model="ir.ui.view">
+        <field name="name">car.salesperson.performance.view.search</field>
+        <field name="model">car.salesperson.performance</field>
+        <field name="arch" type="xml">
+            <search string="搜尋業績">
+                <field name="salesperson_id"/>
+                <field name="year"/>
+                <separator/>
+                <filter string="本年度" name="current_year"
+                        domain="[('year', '=', context_today().year)]"/>
+                <filter string="本月" name="current_month"
+                        domain="[('year', '=', context_today().year), ('month', '=', context_today().month)]"/>
+                <separator/>
+                <filter string="群組：業務員" name="group_salesperson" context="{'group_by': 'salesperson_id'}"/>
+                <filter string="群組：年度" name="group_year" context="{'group_by': 'year'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="car_sales_car_salesperson_performance_action" model="ir.actions.act_window">
+        <field name="name">業務員業績</field>
+        <field name="res_model">car.salesperson.performance</field>
+        <field name="view_mode">list</field>
+    </record>
+
+</odoo>

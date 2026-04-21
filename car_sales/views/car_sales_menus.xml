@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ── 根選單 ─────────────────────────────────────────── -->
+
+    <menuitem id="menu_car_sales_root"
+              name="汽車銷售"
+              sequence="10"/>
+
+    <!-- 銷售管理 -->
+    <menuitem id="menu_car_sales_sales"
+              name="銷售管理"
+              parent="menu_car_sales_root"
+              sequence="10"/>
+
+    <menuitem id="menu_car_quotation"
+              name="報價單"
+              parent="menu_car_sales_sales"
+              action="car_sales_car_quotation_action"
+              sequence="10"/>
+
+    <menuitem id="menu_car_order"
+              name="銷售訂單"
+              parent="menu_car_sales_sales"
+              action="car_sales_car_order_action"
+              sequence="20"/>
+
+    <menuitem id="menu_car_performance"
+              name="業績統計"
+              parent="menu_car_sales_sales"
+              action="car_sales_car_salesperson_performance_action"
+              sequence="30"
+              groups="car_sales.group_car_sales_user,car_sales.group_car_sales_manager"/>
+
+    <!-- 車輛管理 -->
+    <menuitem id="menu_car_sales_vehicle"
+              name="車輛管理"
+              parent="menu_car_sales_root"
+              sequence="20"/>
+
+    <menuitem id="menu_car_vehicle"
+              name="車輛庫存"
+              parent="menu_car_sales_vehicle"
+              action="car_sales_car_vehicle_action"
+              sequence="10"/>
+
+    <menuitem id="menu_car_delivery"
+              name="交車作業"
+              parent="menu_car_sales_vehicle"
+              action="car_sales_car_delivery_action"
+              sequence="20"
+              groups="car_sales.group_car_sales_warehouse,car_sales.group_car_sales_manager"/>
+
+    <menuitem id="menu_car_appraisal"
+              name="二手車評估"
+              parent="menu_car_sales_vehicle"
+              action="car_sales_car_appraisal_action"
+              sequence="30"
+              groups="car_sales.group_car_sales_appraiser,car_sales.group_car_sales_manager"/>
+
+</odoo>

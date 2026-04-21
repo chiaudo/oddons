@@ -1,0 +1,197 @@
+## Odoo Security 定義
+## 群組 + Access Rights + Record Rules
+
+groups:
+  - id: group_car_sales_user
+    name: 業務員
+    implied_groups: [base.group_user]
+    comment: 一般業務員，可操作自己的報價單與訂單
+
+  - id: group_car_sales_manager
+    name: 銷售主管
+    implied_groups: [group_car_sales_user]
+    comment: 可審核所有業務員報價單，查看完整業績
+
+  - id: group_car_sales_warehouse
+    name: 倉庫人員
+    implied_groups: [base.group_user]
+    comment: 管理車輛庫存、執行 PDI 與交車作業
+
+  - id: group_car_sales_appraiser
+    name: 評估人員
+    implied_groups: [base.group_user]
+    comment: 執行二手車評估
+
+  - id: group_car_sales_admin
+    name: 管理員
+    implied_groups: [group_car_sales_manager, group_car_sales_warehouse, group_car_sales_appraiser]
+    comment: 完整存取所有功能，含系統參數設定
+
+access_rights:
+  # car.vehicle
+  - id: access_car_vehicle_user
+    model: car.vehicle
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+    comment: 業務員只可讀取車輛資訊
+
+  - id: access_car_vehicle_warehouse
+    model: car.vehicle
+    group: group_car_sales_warehouse
+    read: true
+    write: true
+    create: true
+    unlink: false
+    comment: 倉庫人員可新增與修改車輛
+
+  - id: access_car_vehicle_manager
+    model: car.vehicle
+    group: group_car_sales_manager
+    read: true
+    write: true
+    create: false
+    unlink: false
+    comment: 主管可修改（含二手車上架定價）
+
+  # car.appraisal
+  - id: access_car_appraisal_appraiser
+    model: car.appraisal
+    group: group_car_sales_appraiser
+    read: true
+    write: true
+    create: true
+    unlink: false
+
+  - id: access_car_appraisal_user
+    model: car.appraisal
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+
+  - id: access_car_appraisal_item_appraiser
+    model: car.appraisal.item
+    group: group_car_sales_appraiser
+    read: true
+    write: true
+    create: true
+    unlink: true
+
+  - id: access_car_appraisal_item_user
+    model: car.appraisal.item
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+    comment: "[自動補全 by Spec Validator] 業務員可讀取評估項目明細"
+
+  # car.quotation
+  - id: access_car_quotation_user
+    model: car.quotation
+    group: group_car_sales_user
+    read: true
+    write: true
+    create: true
+    unlink: false
+
+  - id: access_car_quotation_manager
+    model: car.quotation
+    group: group_car_sales_manager
+    read: true
+    write: true
+    create: true
+    unlink: false
+
+  # car.order
+  - id: access_car_order_user
+    model: car.order
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+
+  - id: access_car_order_manager
+    model: car.order
+    group: group_car_sales_manager
+    read: true
+    write: true
+    create: true
+    unlink: false
+
+  # car.delivery
+  - id: access_car_delivery_warehouse
+    model: car.delivery
+    group: group_car_sales_warehouse
+    read: true
+    write: true
+    create: true
+    unlink: false
+
+  - id: access_car_delivery_user
+    model: car.delivery
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+
+  - id: access_car_delivery_pdi_warehouse
+    model: car.delivery.pdi
+    group: group_car_sales_warehouse
+    read: true
+    write: true
+    create: true
+    unlink: true
+
+  - id: access_car_delivery_pdi_user
+    model: car.delivery.pdi
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+    comment: "[自動補全 by Spec Validator] 業務員可讀取 PDI 項目狀態"
+
+  # car.salesperson.performance
+  - id: access_car_performance_user
+    model: car.salesperson.performance
+    group: group_car_sales_user
+    read: true
+    write: false
+    create: false
+    unlink: false
+    comment: 業務員只可讀取（自己的，由 record rule 限制）
+
+  - id: access_car_performance_manager
+    model: car.salesperson.performance
+    group: group_car_sales_manager
+    read: true
+    write: true
+    create: true
+    unlink: false
+
+record_rules:
+  - id: rule_quotation_own
+    model: car.quotation
+    name: 業務員只可看自己的報價單
+    domain: "[('salesperson_id', '=', user.id)]"
+    groups: [group_car_sales_user]
+    comment: 主管不受此限制（使用 group_car_sales_user，主管繼承後由上層 bypass）
+
+  - id: rule_order_own
+    model: car.order
+    name: 業務員只可看自己的訂單
+    domain: "[('salesperson_id', '=', user.id)]"
+    groups: [group_car_sales_user]
+
+  - id: rule_performance_own
+    model: car.salesperson.performance
+    name: 業務員只可看自己的業績
+    domain: "[('salesperson_id', '=', user.id)]"
+    groups: [group_car_sales_user]

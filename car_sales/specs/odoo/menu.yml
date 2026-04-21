@@ -1,0 +1,58 @@
+## 選單階層定義
+
+menus:
+  - id: menu_car_sales_root
+    name: 汽車銷售
+    web_icon: car_sales,static/description/icon.png
+    sequence: 10
+
+  # ── 銷售管理 ──────────────────────────────────────────
+  - id: menu_car_sales_sales
+    name: 銷售管理
+    parent: menu_car_sales_root
+    sequence: 10
+
+  - id: menu_car_quotation
+    name: 報價單
+    parent: menu_car_sales_sales
+    action: action_car_quotation
+    sequence: 10
+
+  - id: menu_car_order
+    name: 銷售訂單
+    parent: menu_car_sales_sales
+    action: action_car_order
+    sequence: 20
+
+  - id: menu_car_performance
+    name: 業績統計
+    parent: menu_car_sales_sales
+    action: action_car_performance
+    sequence: 30
+    groups: [group_car_sales_user, group_car_sales_manager]
+
+  # ── 車輛管理 ──────────────────────────────────────────
+  - id: menu_car_sales_vehicle
+    name: 車輛管理
+    parent: menu_car_sales_root
+    sequence: 20
+
+  - id: menu_car_vehicle
+    name: 車輛庫存
+    parent: menu_car_sales_vehicle
+    action: action_car_vehicle
+    sequence: 10
+
+  - id: menu_car_delivery
+    name: 交車作業
+    parent: menu_car_sales_vehicle
+    action: action_car_delivery
+    sequence: 20
+    groups: [group_car_sales_warehouse, group_car_sales_manager]
+
+  - id: menu_car_appraisal
+    name: 二手車評估
+    parent: menu_car_sales_vehicle
+    action: action_car_appraisal
+    sequence: 30
+    groups: [group_car_sales_appraiser, group_car_sales_manager]

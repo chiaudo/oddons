@@ -1,0 +1,43 @@
+Activity: 車輛庫存管理
+Description: 車輛進出口採購入庫至上架供銷售的完整庫存管理流程，涵蓋國產車與進口車
+
+Actors:
+  - 採購人員 (Procurement Staff)
+  - 倉庫人員 (Warehouse Staff)
+
+STEPS:
+  STEP 1: 建立採購申請
+    Actor: 採購人員
+    Description: 依銷售預估或庫存不足，建立車輛採購申請，指定車型、數量、來源（國產 / 進口）
+    Binds: features/vehicle/車輛庫存管理.feature
+    DECISION MADE: 採購申請由採購人員發起，不需業務員需求單驅動
+
+  STEP 2: 評估來源
+    Actor: 採購人員
+    Description: 確認車輛來源為國產車或進口車，分流處理
+
+  DECISION 1: 車輛來源
+    → 1a: 進口車 → STEP 3
+    → 1b: 國產車 → STEP 4
+
+  STEP 3: 進口車到貨登錄
+    Actor: 採購人員
+    Description: 記錄進口車基本關務資訊（原產地、到貨日期、完稅成本），不追蹤完整海關流程
+    Binds: features/vehicle/車輛庫存管理.feature
+    Predecessors: [DECISION 1a]
+    DECISION MADE: 僅記錄到貨日期與完稅總成本（CIF + 關稅 + 貨物稅手動填入），不自動計算
+    DECISION MADE: 不追蹤完整海關流程狀態，只記錄「到貨日期」與「完稅成本」
+
+  STEP 4: 車輛入庫
+    Actor: 倉庫人員
+    Description: 車輛到廠後以 VIN 作為唯一識別碼建立車輛主檔（品牌、型號、年份、顏色、配備），狀態設為「在庫」
+    Binds: features/vehicle/車輛庫存管理.feature
+    Predecessors: [STEP 3, DECISION 1b]
+    DECISION MADE: VIN（車身號碼）為唯一識別碼，全系統不允許重複
+
+  STEP 5: 車輛上架
+    Actor: 倉庫人員
+    Description: 設定車輛售價，車輛狀態標記為「在庫可售」，業務員可查詢報價
+    Binds: features/vehicle/車輛庫存管理.feature
+    Predecessors: [STEP 4]
+    DECISION MADE: 上架無需定價主管審批，倉庫人員直接設定售價後上架

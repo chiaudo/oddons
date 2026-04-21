@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_car_delivery" model="ir.sequence">
+        <field name="name">交車編號序號</field>
+        <field name="code">car.delivery</field>
+        <field name="prefix">DEL-</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

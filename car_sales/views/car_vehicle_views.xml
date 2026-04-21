@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Form View -->
+    <record id="car_sales_car_vehicle_view_form" model="ir.ui.view">
+        <field name="name">car.vehicle.view.form</field>
+        <field name="model">car.vehicle</field>
+        <field name="arch" type="xml">
+            <form string="車輛">
+                <header>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="in_stock,reserved,sold"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="基本資料">
+                            <field name="vin"/>
+                            <field name="brand"/>
+                            <field name="model"/>
+                            <field name="year"/>
+                            <field name="color"/>
+                            <field name="vehicle_type"/>
+                            <field name="source"/>
+                        </group>
+                        <group string="金額">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="cost"/>
+                            <field name="list_price"/>
+                        </group>
+                    </group>
+                    <group string="進口車資訊"
+                           invisible="source != 'imported'">
+                        <group>
+                            <field name="origin_country"
+                                   invisible="source != 'imported'"/>
+                            <field name="arrival_date"
+                                   invisible="source != 'imported'"/>
+                            <field name="customs_cost"
+                                   invisible="source != 'imported'"/>
+                        </group>
+                    </group>
+                    <group string="二手車資訊"
+                           invisible="vehicle_type != 'used'">
+                        <group>
+                            <field name="mileage"
+                                   invisible="vehicle_type != 'used'"/>
+                            <field name="condition_grade"
+                                   invisible="vehicle_type != 'used'"/>
+                            <field name="purchase_cost"
+                                   invisible="vehicle_type != 'used'"/>
+                            <field name="appraisal_id"
+                                   invisible="vehicle_type != 'used'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="報價單" name="quotations">
+                            <field name="quotation_ids">
+                                <list string="報價單">
+                                    <field name="name"/>
+                                    <field name="salesperson_id"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- List View -->
+    <record id="car_sales_car_vehicle_view_list" model="ir.ui.view">
+        <field name="name">car.vehicle.view.list</field>
+        <field name="model">car.vehicle</field>
+        <field name="arch" type="xml">
+            <list string="車輛庫存">
+                <field name="vin"/>
+                <field name="brand"/>
+                <field name="model"/>
+                <field name="year"/>
+                <field name="vehicle_type"/>
+                <field name="source"/>
+                <field name="status"/>
+                <field name="list_price"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="car_sales_car_vehicle_view_search" model="ir.ui.view">
+        <field name="name">car.vehicle.view.search</field>
+        <field name="model">car.vehicle</field>
+        <field name="arch" type="xml">
+            <search string="搜尋車輛">
+                <field name="vin" string="VIN"/>
+                <field name="brand" string="品牌"/>
+                <field name="model" string="型號"/>
+                <filter name="in_stock" string="在庫車輛"
+                        domain="[('status', '=', 'in_stock')]"/>
+                <filter name="new_car" string="新車"
+                        domain="[('vehicle_type', '=', 'new')]"/>
+                <filter name="used_car" string="二手車"
+                        domain="[('vehicle_type', '=', 'used')]"/>
+                <filter name="imported" string="進口車"
+                        domain="[('source', '=', 'imported')]"/>
+                <separator/>
+                <filter name="group_vehicle_type" string="車輛類型"
+                        context="{'group_by': 'vehicle_type'}"/>
+                <filter name="group_source" string="車輛來源"
+                        context="{'group_by': 'source'}"/>
+                <filter name="group_status" string="車輛狀態"
+                        context="{'group_by': 'status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="car_sales_car_vehicle_action" model="ir.actions.act_window">
+        <field name="name">車輛庫存</field>
+        <field name="res_model">car.vehicle</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+    </record>
+
+</odoo>

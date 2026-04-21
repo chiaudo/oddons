@@ -1,0 +1,254 @@
+## Odoo View 定義
+## 每個 Model 一組 View（form / list / search）
+
+views:
+
+  # ── car.vehicle ────────────────────────────────────────
+  - model: car.vehicle
+    views:
+      - type: form
+        fields_visible:
+          - vin
+          - brand
+          - model
+          - year
+          - color
+          - vehicle_type
+          - source
+          - status
+          - cost
+          - list_price
+          - currency_id
+          - is_imported (invisible unless source == imported)
+          - origin_country (invisible unless source == imported)
+          - arrival_date (invisible unless source == imported)
+          - customs_cost (invisible unless source == imported)
+          - is_used (invisible unless vehicle_type == used)
+          - mileage (invisible unless vehicle_type == used)
+          - condition_grade (invisible unless vehicle_type == used)
+          - purchase_cost (invisible unless vehicle_type == used)
+          - appraisal_id (invisible unless vehicle_type == used)
+          - quotation_ids (One2many tab)
+        statusbar: [in_stock, reserved, sold]
+        chatter: true
+
+      - type: list
+        fields_visible:
+          - vin
+          - brand
+          - model
+          - year
+          - vehicle_type
+          - source
+          - status
+          - list_price
+
+      - type: search
+        filters:
+          - name: 在庫車輛
+            domain: "[('status', '=', 'in_stock')]"
+          - name: 新車
+            domain: "[('vehicle_type', '=', 'new')]"
+          - name: 二手車
+            domain: "[('vehicle_type', '=', 'used')]"
+          - name: 進口車
+            domain: "[('source', '=', 'imported')]"
+        group_by:
+          - vehicle_type
+          - source
+          - status
+
+  # ── car.appraisal ──────────────────────────────────────
+  - model: car.appraisal
+    views:
+      - type: form
+        fields_visible:
+          - appraiser_id
+          - appraisal_date
+          - mileage
+          - condition_grade
+          - state
+          - item_ids (One2many inline editable)
+        buttons:
+          - name: 完成評估
+            action: action_done
+            invisible: state == 'done'
+
+      - type: list
+        fields_visible:
+          - appraisal_date
+          - appraiser_id
+          - mileage
+          - condition_grade
+          - state
+
+      - type: search
+        # [自動補全 by Spec Validator]
+        filters:
+          - name: 草稿
+            domain: "[('state', '=', 'draft')]"
+          - name: 已評估
+            domain: "[('state', '=', 'done')]"
+        group_by:
+          - appraiser_id
+          - condition_grade
+
+  # ── car.quotation ──────────────────────────────────────
+  - model: car.quotation
+    views:
+      - type: form
+        fields_visible:
+          - name
+          - state
+          - vehicle_id
+          - customer_id
+          - salesperson_id
+          - sale_price
+          - currency_id
+          - expiry_date
+          - payment_method
+          - cost (readonly, computed)
+          - gross_profit (readonly, computed)
+          - gross_margin (readonly, computed, highlight red if is_below_threshold)
+          - rejection_reason (invisible unless state == rejected)
+          - order_id (invisible unless state == converted)
+        statusbar: [draft, submitted, approved, converted]
+        chatter: true
+        buttons:
+          - name: 提交審核
+            action: action_submit
+            invisible: state != 'draft'
+          - name: 核准
+            action: action_approve
+            invisible: state != 'submitted'
+            groups: [car_sales.group_car_sales_manager]
+          - name: 退回
+            action: action_reject
+            invisible: state != 'submitted'
+            groups: [car_sales.group_car_sales_manager]
+          - name: 確認訂單
+            action: action_convert_to_order
+            invisible: state != 'approved'
+
+      - type: list
+        fields_visible:
+          - name
+          - vehicle_id
+          - customer_id
+          - salesperson_id
+          - sale_price
+          - gross_margin
+          - state
+          - expiry_date
+
+      - type: search
+        filters:
+          - name: 我的報價單
+            domain: "[('salesperson_id', '=', uid)]"
+          - name: 待審核
+            domain: "[('state', '=', 'submitted')]"
+          - name: 已過期
+            domain: "[('state', '=', 'expired')]"
+        group_by:
+          - state
+          - salesperson_id
+
+  # ── car.order ─────────────────────────────────────────
+  - model: car.order
+    views:
+      - type: form
+        fields_visible:
+          - name
+          - state
+          - quotation_id
+          - vehicle_id
+          - customer_id
+          - salesperson_id
+          - sale_price
+          - payment_method
+          - currency_id
+          - delivery_id
+        statusbar: [confirmed, delivered]
+        chatter: true
+
+      - type: list
+        fields_visible:
+          - name
+          - vehicle_id
+          - customer_id
+          - salesperson_id
+          - sale_price
+          - payment_method
+          - state
+
+      - type: search
+        filters:
+          - name: 我的訂單
+            domain: "[('salesperson_id', '=', uid)]"
+          - name: 待交車
+            domain: "[('state', '=', 'confirmed')]"
+
+  # ── car.delivery ──────────────────────────────────────
+  - model: car.delivery
+    views:
+      - type: form
+        fields_visible:
+          - order_id
+          - vehicle_id (readonly)
+          - warehouse_staff_id
+          - delivery_date
+          - state
+          - pdi_all_passed (readonly)
+          - pdi_item_ids (One2many inline editable)
+        statusbar: [draft, pdi_done, done]
+        buttons:
+          - name: 完成交車
+            action: action_complete_delivery
+            invisible: "not pdi_all_passed or state == 'done'"
+
+      - type: list
+        fields_visible:
+          - order_id
+          - vehicle_id
+          - warehouse_staff_id
+          - delivery_date
+          - pdi_all_passed
+          - state
+
+      - type: search
+        # [自動補全 by Spec Validator]
+        filters:
+          - name: 待 PDI
+            domain: "[('state', '=', 'draft')]"
+          - name: 已交車
+            domain: "[('state', '=', 'done')]"
+        group_by:
+          - warehouse_staff_id
+          - state
+
+  # ── car.salesperson.performance ──────────────────────
+  - model: car.salesperson.performance
+    views:
+      - type: list
+        fields_visible:
+          - salesperson_id
+          - year
+          - month
+          - units_sold
+          - target_units
+          - achievement_rate_units
+          - total_amount
+          - target_amount
+          - achievement_rate_amount
+          - total_profit
+          - annual_forecast
+
+      - type: search
+        filters:
+          - name: 本年度
+            domain: "[('year', '=', context_today().year)]"
+          - name: 本月
+            domain: "[('year', '=', context_today().year), ('month', '=', context_today().month)]"
+        group_by:
+          - salesperson_id
+          - year

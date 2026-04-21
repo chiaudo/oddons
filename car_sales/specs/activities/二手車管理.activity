@@ -1,0 +1,46 @@
+Activity: 二手車管理
+Description: 二手車收購評估、定價、上架至銷售的完整管理流程
+
+Actors:
+  - 業務員 (Salesperson)
+  - 評估人員 (Appraiser)
+  - 銷售主管 (Sales Manager)
+
+STEPS:
+  STEP 1: 二手車收購評估
+    Actor: 評估人員
+    Description: 評估人員對二手車執行固定清單評估（引擎/底盤/外觀/內裝/電氣），記錄里程、損傷，評定車況等級 A/B/C/D
+    Binds: features/used_car/二手車管理.feature
+    DECISION MADE: 評估固定 5 項清單：引擎、底盤、外觀、內裝、電氣系統
+    DECISION MADE: 車況等級：A（極佳）/ B（良好）/ C（普通）/ D（需修繕）
+
+  STEP 2: 收購報價
+    Actor: 業務員
+    Description: 業務員依評估報告手動輸入收購價格，向客戶提出報價（無系統自動估價）
+    Binds: features/used_car/二手車管理.feature
+    Predecessors: [STEP 1]
+    DECISION MADE: 收購價格由業務員手動輸入，系統不自動估價
+
+  DECISION 1: 客戶是否接受收購價
+    → 1a: 接受 → STEP 3
+    → 1b: 不接受 → 流程結束（收購失敗，記錄原因）
+
+  STEP 3: 建立二手車主檔
+    Actor: 評估人員
+    Description: 建立車輛記錄，vehicle_type 設為 'used'，記錄收購成本、里程、車況等級
+    Binds: features/used_car/二手車管理.feature
+    Predecessors: [STEP 2 → DECISION 1a]
+    DECISION MADE: 二手車共用 car.vehicle 模型，vehicle_type = 'used' 區分
+
+  STEP 4: 二手車定價上架
+    Actor: 銷售主管
+    Description: 主管審核收購成本，設定零售售價，確認上架。車輛狀態更新為「在庫」
+    Binds: features/used_car/二手車管理.feature
+    Predecessors: [STEP 3]
+    DECISION MADE: 二手車定價需主管審核後才能上架（與新車不同，因收購成本需人工判斷合理性）
+
+  STEP 5: 銷售（連結至車輛銷售流程）
+    Actor: 業務員
+    Description: 二手車上架後可由業務員選取進行報價，流程接續「車輛銷售流程」STEP 1
+    Binds: features/used_car/二手車管理.feature
+    Predecessors: [STEP 4]

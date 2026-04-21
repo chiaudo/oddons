@@ -1,0 +1,93 @@
+# ── 共用 ──────────────────────────────────────────────
+
+# 所有規格產出物的根目錄
+SPECS_ROOT_DIR: specs
+
+# 澄清紀錄目錄
+CLARIFY_DIR: ${SPECS_ROOT_DIR}/clarify
+
+# 每回合最多提問數（Sub-question 不計入）
+MAX_QUESTIONS_PER_ROUND: 10
+
+# ── discovery 用 ────────────────────────────────────
+
+# Activity 檔案的存放目錄
+ACTIVITIES_DIR: ${SPECS_ROOT_DIR}/activities
+
+# Feature 檔案的存放目錄
+FEATURE_SPECS_DIR: ${SPECS_ROOT_DIR}/features
+
+# Odoo 規格檔案的存放目錄（models.yml, views.yml 等）
+ODOO_SPECS_DIR: ${SPECS_ROOT_DIR}/odoo
+
+# ── Odoo 模組資訊 ──────────────────────────────────
+
+# 模組技術名稱
+ODOO_MODULE_NAME: car_sales
+
+# 模組顯示名稱
+ODOO_MODULE_TITLE: Car Sales
+
+# Odoo 版本
+ODOO_VERSION: "19.0"
+
+# 是否為獨立應用
+ODOO_APPLICATION: true
+
+# 授權
+ODOO_LICENSE: LGPL-3
+
+# 模組分類
+ODOO_CATEGORY: Uncategorized
+
+# 基本依賴
+ODOO_DEPENDS: ['base']
+
+# ── Odoo Addon 目錄結構 ────────────────────────────
+
+# Addon 根目錄
+ODOO_ADDON_DIR: ${ODOO_MODULE_NAME}
+
+# ORM Model 定義
+ODOO_MODELS_DIR: ${ODOO_ADDON_DIR}/models
+
+# XML View 定義
+ODOO_VIEWS_DIR: ${ODOO_ADDON_DIR}/views
+
+# 權限檔案
+ODOO_SECURITY_DIR: ${ODOO_ADDON_DIR}/security
+
+# 預設資料
+ODOO_DATA_DIR: ${ODOO_ADDON_DIR}/data
+
+# Demo 資料
+ODOO_DEMO_DIR: ${ODOO_ADDON_DIR}/demo
+
+# HTTP Controllers
+ODOO_CONTROLLERS_DIR: ${ODOO_ADDON_DIR}/controllers
+
+# 靜態資源
+ODOO_STATIC_DIR: ${ODOO_ADDON_DIR}/static
+
+# 模組說明頁
+ODOO_STATIC_DESC_DIR: ${ODOO_STATIC_DIR}/description
+
+# Wizard
+ODOO_WIZARD_DIR: ${ODOO_ADDON_DIR}/wizard
+
+# 測試
+ODOO_TESTS_DIR: ${ODOO_ADDON_DIR}/tests
+
+# 測試策略
+ODOO_TEST_STRATEGY: TransactionCase
+
+# ── Odoo 環境 ──────────────────────────────────────
+
+# Odoo 源碼目錄
+ODOO_SOURCE_DIR: /Users/cc/Desktop/odoo19/odoo19
+
+# Addons 搜尋路徑
+ODOO_ADDONS_PATH: ${ODOO_SOURCE_DIR}/addons,${ODOO_SOURCE_DIR}/custom_addons
+
+# 資料庫名稱（odoo-bin -d 參數）
+ODOO_DB_NAME: car_sales

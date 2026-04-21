@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "savedAt": "2026-04-14T04:09:15.838Z",
+  "addonDir": "/Users/cc/Desktop/odoo19/odoo19/custom_addons/car_sales",
+  "projectRoot": "/Users/cc/Desktop/odoo19/odoo19",
+  "providerId": "claude-cli",
+  "skills": {
+    "aispec-kickoff": {
+      "status": "pending",
+      "outputFiles": []
+    },
+    "aispec-discovery": {
+      "status": "pending",
+      "outputFiles": []
+    },
+    "aispec-spec-validate": {
+      "status": "pending",
+      "outputFiles": []
+    },
+    "aispec-auto-odoo-starter": {
+      "status": "pending",
+      "outputFiles": []
+    },
+    "aispec-auto-odoo-control-flow": {
+      "status": "pending",
+      "outputFiles": []
+    },
+    "aispec-auto-odoo-tour-gen": {
+      "status": "pending",
+      "outputFiles": []
+    },
+    "aispec-odoo-activity-testplan": {
+      "status": "pending",
+      "outputFiles": []
+    }
+  },
+  "executionHistory": [],
+  "totalCostUsd": 0
+}
